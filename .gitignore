@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+
+# 本地密钥与脚本，绝不入库
+.mcp-token
+print-config.sh

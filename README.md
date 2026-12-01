@@ -81,6 +81,9 @@ location /dev-sidebar/ {
 
 客户端地址填 `https://你的域名/dev-sidebar/mcp`，请求头加 `Authorization: Bearer YOUR_TOKEN`。
 
+
+**token 文件不要放在 `DEV_SIDEBAR_ROOT` 目录里**（模型能通过 `read` 读到它），建议放 `/etc/dev-sidebar-mcp/token` 并 `chmod 600`。
+
 **务必打开 `DEV_SIDEBAR_LOCK=1`**：否则任何能访问到端点的人都能用 `path` 参数读取服务器上的任意目录（本服务以运行用户身份读取，root 下就是整台机器）。
 
 ## 工具清单
