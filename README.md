@@ -19,6 +19,7 @@
 | `server.py` | MCP Server 本体，stdio 传输，单文件 |
 | `mcp.json` | 可直接粘贴到 Cube Agent「导入配置」的示例 |
 | `tests/test_server.py` | 端到端测试，零依赖，真实拉起进程跑 JSON-RPC |
+| `tests/test_sdk_client.py` | 官方 MCP SDK 客户端集成测试（需要 `mcp>=2.0`） |
 
 ## 环境要求
 
@@ -78,13 +79,24 @@ printf '%s\n' \
 
 ## 运行测试
 
+零依赖的端到端测试：
+
 ```bash
 python3 tests/test_server.py
 ```
 
-CI 在每次 push 与 PR 时自动跑 Python 3.9 / 3.10 / 3.13 三档（见 `.github/workflows/test.yml`）。
+会临时建一个示例项目（含 git 仓库、node_modules、二进制文件），逐条校验握手、工具清单、状态卡、目录树、定位、搜索、读取、越界拒绝、坏 JSON 等，最后打印 `通过 N/N`。
 
-本地测试会临时建一个示例项目（含 git 仓库、node_modules、二进制文件），逐条校验握手、工具清单、状态卡、目录树、定位、搜索、读取、越界拒绝、坏 JSON 等，最后打印 `通过 N/N`。失败时返回非 0 并附服务端 stderr。
+想验证与官方 MCP SDK 的兼容性：
+
+```bash
+pip install "mcp>=2.0"
+python tests/test_sdk_client.py
+```
+
+用官方 `ClientSession` 通过 stdio 拉起 `server.py`，校验握手、工具清单、状态卡与错误返回。
+
+CI 在每次 push 与 PR 时自动跑 Python 3.9 / 3.10 / 3.13 三档（见 `.github/workflows/test.yml`），其中 3.13 额外执行上面这个 SDK 集成测试。
 
 ## 自己加工具
 
