@@ -11,12 +11,20 @@ permissions:
 
 jobs:
   test:
-    name: Python ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    name: Python ${{ matrix.python }} · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.12"]
+        # ubuntu-latest 已是 26.04，官方不再提供 3.9 安装包；
+        # 3.9 属于 EOL 版本，固定跑在 24.04 上单独验证兼容性。
+        include:
+          - python: "3.9"
+            os: ubuntu-24.04
+          - python: "3.10"
+            os: ubuntu-latest
+          - python: "3.13"
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 

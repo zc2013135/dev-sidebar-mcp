@@ -76,7 +76,9 @@ printf '%s\n' \
 python3 tests/test_server.py
 ```
 
-会临时建一个示例项目（含 git 仓库、node_modules、二进制文件），逐条校验握手、工具清单、状态卡、目录树、定位、搜索、读取、越界拒绝、坏 JSON 等，最后打印 `通过 N/N`。失败时返回非 0 并附服务端 stderr。
+CI 在每次 push 与 PR 时自动跑 Python 3.9 / 3.10 / 3.13 三档（见 `.github/workflows/test.yml`）。
+
+本地测试会临时建一个示例项目（含 git 仓库、node_modules、二进制文件），逐条校验握手、工具清单、状态卡、目录树、定位、搜索、读取、越界拒绝、坏 JSON 等，最后打印 `通过 N/N`。失败时返回非 0 并附服务端 stderr。
 
 ## 自己加工具
 
