@@ -1,8 +1,14 @@
 # dev-sidebar-mcp
 
+[![tests](https://github.com/zc2013135/MCP-codeside/actions/workflows/test.yml/badge.svg)](https://github.com/zc2013135/MCP-codeside/actions/workflows/test.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
+
 给 Cube Agent（或任何 MCP 客户端）用的**只读项目侧栏** MCP Server。只用 Python 标准库，零第三方依赖。
 
 它把项目状态卡、目录树、改动列表、单文件 diff、代码片段、正则搜索与上下文定位交给模型，让对话里能像 IDE 侧边栏一样查看当前项目。
+
+![状态卡预览](assets/preview.svg)
 
 > 先说清楚边界：MCP 只能扩展**模型能调用的工具**，不能往 Cube Agent 的 WebUI 里插入面板、按钮或页面。这里的“侧栏”是指**数据**（文件树 / 改动 / diff），渲染仍发生在对话里。
 

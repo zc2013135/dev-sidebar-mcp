@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="560" viewBox="0 0 760 560" role="img" aria-label="dev-sidebar-mcp 状态卡预览">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1117"/>
+      <stop offset="1" stop-color="#161a23"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6ea8fe"/>
+      <stop offset="1" stop-color="#8f7bff"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+      .ui { font-family: -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+      .dim { fill: #7d8797; }
+      .file { fill: #d7dee9; }
+      .dir { fill: #7fb3ff; }
+    </style>
+  </defs>
+
+  <rect width="760" height="560" rx="18" fill="url(#bg)"/>
+  <rect x="1" y="1" width="758" height="558" rx="17" fill="none" stroke="#2a3040"/>
+
+  <!-- 顶部卡片标题 -->
+  <rect x="28" y="26" width="6" height="26" rx="3" fill="url(#accent)"/>
+  <text x="46" y="46" class="ui" font-size="19" font-weight="600" fill="#eef3fb">项目状态 · MCP-codeside</text>
+  <text x="46" y="70" class="mono" font-size="12" fill="#7d8797">/Users/you/code/MCP-codeside</text>
+  <text x="46" y="70" class="mono" font-size="12" fill="#7d8797" text-anchor="end" dx="668">main · 7 个文件 · 51.4KB</text>
+
+  <!-- 结构区 -->
+  <text x="30" y="108" class="ui" font-size="12" font-weight="600" fill="#8b95a7" letter-spacing="0.6">结构</text>
+  <rect x="24" y="118" width="712" height="228" rx="10" fill="#0b0e14" stroke="#232a37"/>
+  <text class="mono" font-size="13.5" fill="#d7dee9">
+    <tspan x="44" y="144">MCP-codeside/</tspan>
+    <tspan x="44" y="168" class="dir">├── .github/</tspan>
+    <tspan x="44" y="192" class="dir">├── assets/</tspan>
+    <tspan x="44" y="216" class="dim">│   └── preview.svg</tspan>
+    <tspan x="44" y="240" class="dir">├── tests/</tspan>
+    <tspan x="44" y="264" class="dim">│   └── test_server.py</tspan>
+    <tspan x="44" y="288" class="file">├── server.py</tspan>
+    <tspan x="44" y="312" class="file">├── README.md</tspan>
+    <tspan x="44" y="336" class="dim">└── LICENSE</tspan>
+  </text>
+  <text x="716" y="144" class="mono" font-size="11" fill="#5b6474" text-anchor="end">ci</text>
+  <text x="716" y="288" class="mono" font-size="11" fill="#5b6474" text-anchor="end">33.0KB</text>
+  <text x="716" y="312" class="mono" font-size="11" fill="#5b6474" text-anchor="end">5.2KB</text>
+
+  <!-- 改动区 -->
+  <text x="30" y="382" class="ui" font-size="12" font-weight="600" fill="#8b95a7" letter-spacing="0.6">改动 · 2 个文件</text>
+  <rect x="24" y="392" width="712" height="96" rx="10" fill="#0b0e14" stroke="#232a37"/>
+  <text class="mono" font-size="13">
+    <tspan x="44" y="420" fill="#f0b429">M</tspan>
+    <tspan x="64" y="420" fill="#d7dee9">修改 · server.py</tspan>
+    <tspan x="44" y="448" fill="#58c98b">??</tspan>
+    <tspan x="64" y="448" fill="#d7dee9">未跟踪 · assets/preview.svg</tspan>
+    <tspan x="44" y="474" fill="#7d8797" font-size="12">模式：git（相对仓库根目录）</tspan>
+  </text>
+
+  <!-- 底部提示 -->
+  <text x="30" y="524" class="mono" font-size="11.5" fill="#5f8dd6">sidebar · locate · overview · tree · changes · diff · read · search</text>
+  <text x="730" y="524" class="ui" font-size="11" fill="#4b5364" text-anchor="end">8 tools</text>
+</svg>
