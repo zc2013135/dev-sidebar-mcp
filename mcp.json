@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "dev-sidebar": {
+      "command": "python3",
+      "args": ["/ABSOLUTE/PATH/TO/dev-sidebar-mcp/server.py"],
+      "env": {
+        "DEV_SIDEBAR_ROOT": "/ABSOLUTE/PATH/TO/your-project",
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}
