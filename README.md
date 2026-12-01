@@ -59,8 +59,11 @@ export DEV_SIDEBAR_ROOT=/opt/dev-sidebar-mcp
 export DEV_SIDEBAR_LOCK=1   # 关键：锁死可访问目录
 
 npx -y supergateway --stdio "python3 /opt/dev-sidebar-mcp/server.py" \
-  --outputTransport streamableHttp --host 127.0.0.1 --port 8765 --streamableHttpPath /mcp
+  --outputTransport streamableHttp --host 127.0.0.1 --port 8765 --streamableHttpPath /mcp \
+  --stateful false
 ```
+
+`--stateful false` 很关键：网关默认是有状态的，重启后旧会话全部失效，客户端再发 `tools/list` 会拿到 404（有的客户端会把它显示成 `-32601`）。无状态模式每个请求单独拉起子进程并自动初始化，重启后不会留下这种残留状态。
 
 nginx 只加一个 location（token 换成你自己的随机串）：
 
