@@ -20,7 +20,10 @@ from pathlib import Path
 
 PROTOCOL_VERSION = "2025-06-18"
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
-SERVER_INFO = {"name": "dev-sidebar", "version": "1.0.0"}
+# 新版 MCP 客户端（2026-07-28 起）先用 server/discover 探测能力，不再走 initialize。
+# 工具相关方法在各版本间一致，这里如实声明支持的版本集合。
+DISCOVER_VERSIONS = ["2026-07-28", "2025-11-25", *SUPPORTED_PROTOCOLS]
+SERVER_INFO = {"name": "dev-sidebar", "version": "1.1.0"}
 
 SKIP_DIRS = {
     ".git", ".hg", ".svn", "node_modules", ".venv", "venv", "__pycache__",
@@ -776,22 +779,35 @@ def handle_initialize(params: dict) -> dict:
     }
 
 
+def handle_discover(params: dict) -> dict:
+    """新版协议的探测入口：返回版本集合与能力，客户端据此选定协议版本。"""
+    version_hint = (params or {}).get("_meta", {}).get("io.modelcontextprotocol/protocolVersion")
+    log(f"discover: client_version={version_hint} -> {DISCOVER_VERSIONS[0]}")
+    return {
+        "supportedVersions": DISCOVER_VERSIONS,
+        "capabilities": {"tools": {"listChanged": False}},
+        "instructions": "只读项目侧栏：sidebar / overview / tree / changes / diff / read / search / locate。",
+        "ttlMs": 0,
+        "cacheScope": "private",
+    }
+
+
 def handle_tools_call(params: dict) -> dict:
     name = (params or {}).get("name")
     arguments = (params or {}).get("arguments") or {}
     handler = HANDLERS.get(name or "")
     if handler is None:
-        return {"content": [{"type": "text", "text": f"未知工具：{name}"}], "isError": True}
+        return {"content": [{"type": "text", "text": f"未知工具：{name}"}], "isError": True, "resultType": "complete"}
     if not isinstance(arguments, dict):
-        return {"content": [{"type": "text", "text": "arguments 必须是对象"}], "isError": True}
+        return {"content": [{"type": "text", "text": "arguments 必须是对象"}], "isError": True, "resultType": "complete"}
     try:
         text = handler(arguments)
     except ValueError as exc:
-        return {"content": [{"type": "text", "text": str(exc)}], "isError": True}
+        return {"content": [{"type": "text", "text": str(exc)}], "isError": True, "resultType": "complete"}
     except Exception as exc:  # 兜底：绝不让单个工具异常打断服务
         log(f"tool {name} 异常：{exc!r}")
-        return {"content": [{"type": "text", "text": f"{name} 执行失败：{exc}"}], "isError": True}
-    return {"content": [{"type": "text", "text": text}], "isError": False}
+        return {"content": [{"type": "text", "text": f"{name} 执行失败：{exc}"}], "isError": True, "resultType": "complete"}
+    return {"content": [{"type": "text", "text": text}], "isError": False, "resultType": "complete"}
 
 
 def dispatch(message: dict) -> None:
@@ -804,10 +820,15 @@ def dispatch(message: dict) -> None:
         respond(message_id, handle_initialize(params))
     elif method in ("notifications/initialized", "initialized"):
         log("client initialized")
+    elif method == "server/discover" and not is_notification:
+        respond(message_id, handle_discover(params))
+    elif method == "server/ping" and not is_notification:
+        respond(message_id, {})
     elif method == "ping" and not is_notification:
         respond(message_id, {})
     elif method == "tools/list" and not is_notification:
-        respond(message_id, {"tools": TOOLS})
+        # resultType / ttlMs 是 2026-07-28 起的新字段，旧客户端会忽略
+        respond(message_id, {"tools": TOOLS, "ttlMs": 0, "cacheScope": "private", "resultType": "complete"})
     elif method == "tools/call" and not is_notification:
         respond(message_id, handle_tools_call(params))
     elif is_notification:

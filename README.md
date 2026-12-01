@@ -25,6 +25,7 @@
 
 - Python 3.9+（`python3 -V`）
 - git 可选：有 git 时用 `git status` / `git diff`；没有 git 时改动列表回退为按 mtime 推断
+- 协议：兼容 `initialize`（2024-11-05 / 2025-03-26 / 2025-06-18）与 `server/discover`（2026-07-28 起的现代握手）；Cube Agent 新版客户端走后者
 
 ## 三步接入 Cube Agent
 

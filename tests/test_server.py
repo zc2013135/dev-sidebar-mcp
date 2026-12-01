@@ -77,6 +77,7 @@ def main() -> int:
 
     calls = [
         ("init", "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}}),
+        ("discover", "server/discover", {}),
         ("list", "tools/list", {}),
         ("ping", "ping", {}),
         ("unknown-method", "resources/list", {}),
@@ -111,6 +112,10 @@ def main() -> int:
     check("进程正常退出", code == 0)
     check("initialize 协商协议版本", by_id[ids["init"]]["result"]["protocolVersion"] == "2025-06-18")
     check("声明 tools 能力", "tools" in by_id[ids["init"]]["result"]["capabilities"])
+    discover = by_id[ids["discover"]]["result"]
+    check("server/discover 声明现代协议版本", "2026-07-28" in discover.get("supportedVersions", []))
+    check("discover 声明 tools 能力", "tools" in discover.get("capabilities", {}))
+
     check("tools/list 返回 8 个工具", len(by_id[ids["list"]]["result"]["tools"]) == 8)
     check("ping 返回空对象", by_id[ids["ping"]].get("result") == {})
     check("未知方法 -32601", by_id[ids["unknown-method"]].get("error", {}).get("code") == -32601)
