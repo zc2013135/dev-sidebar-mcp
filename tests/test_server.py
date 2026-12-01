@@ -130,6 +130,22 @@ def main() -> int:
         else:
             check("porcelain 不可用时明确标注兼容模式", "兼容模式" in text_of("changes"))
 
+    lock_messages = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "overview", "arguments": {"path": "/"}}},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "overview", "arguments": {}}},
+    ]
+    lock_responses, _, _ = run_server(
+        lock_messages, env={"DEV_SIDEBAR_LOCK": "1", "DEV_SIDEBAR_ROOT": str(project)}
+    )
+    lock_by_id = {item.get("id"): item for item in lock_responses if item.get("id") is not None}
+    locked_text = "\n".join(
+        c.get("text", "") for c in lock_by_id[2]["result"].get("content", [])
+    )
+    check("目录锁定拒绝根目录之外的 path", lock_by_id[2]["result"]["isError"] is True and "目录锁定" in locked_text)
+    check("目录锁定下默认根目录仍可用", lock_by_id[3]["result"].get("isError") is False)
+
     shutil.rmtree(work, ignore_errors=True)
     passed = sum(1 for _, ok in results if ok)
     print(f"\n通过 {passed}/{len(results)}")

@@ -50,6 +50,35 @@
 
 `DEV_SIDEBAR_ROOT` 是这个服务的默认项目根目录；不配也行，但每次调用就要让模型带上 `path` 参数。
 
+## 远程部署（HTTP + Bearer token）
+
+默认走 stdio，只在本机用不需要开端口。要让手机或其他设备连，可用 `supergateway` 把 stdio 转成 Streamable HTTP，再套一层 nginx 做 token 校验。
+
+```bash
+export DEV_SIDEBAR_ROOT=/opt/dev-sidebar-mcp
+export DEV_SIDEBAR_LOCK=1   # 关键：锁死可访问目录
+
+npx -y supergateway --stdio "python3 /opt/dev-sidebar-mcp/server.py" \
+  --outputTransport streamableHttp --host 127.0.0.1 --port 8765 --streamableHttpPath /mcp
+```
+
+nginx 只加一个 location（token 换成你自己的随机串）：
+
+```nginx
+location /dev-sidebar/ {
+    if ($http_authorization != "Bearer YOUR_TOKEN") { return 401; }
+    proxy_pass http://127.0.0.1:8765/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_buffering off;
+    proxy_read_timeout 3600s;
+}
+```
+
+客户端地址填 `https://你的域名/dev-sidebar/mcp`，请求头加 `Authorization: Bearer YOUR_TOKEN`。
+
+**务必打开 `DEV_SIDEBAR_LOCK=1`**：否则任何能访问到端点的人都能用 `path` 参数读取服务器上的任意目录（本服务以运行用户身份读取，root 下就是整台机器）。
+
 ## 工具清单
 
 | 工具 | 作用 | 关键参数 |

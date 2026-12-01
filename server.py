@@ -49,6 +49,12 @@ def resolve_path(root_value: str | None, rel: str | None = None) -> Path:
     root = Path(base).expanduser().resolve()
     if not root.is_dir():
         raise ValueError(f"目录不存在或不是目录：{root}")
+    locked = os.environ.get("DEV_SIDEBAR_LOCK") == "1"
+    allowed_value = os.environ.get("DEV_SIDEBAR_ROOT")
+    if locked and allowed_value:
+        allowed = Path(allowed_value).expanduser().resolve()
+        if root != allowed and allowed not in root.parents:
+            raise ValueError(f"目录锁定：只允许访问 {allowed} 及其子目录")
     if not rel:
         return root
     candidate = (root / rel).resolve()
