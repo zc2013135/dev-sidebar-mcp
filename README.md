@@ -10,6 +10,25 @@
 
 ![状态卡预览](assets/preview.svg)
 
+## 项目简介
+
+一个只读的「项目侧栏」MCP Server：单文件 Python、纯标准库，把“当前项目长什么样”变成模型可以直接调用的 8 个工具。
+
+**解决什么问题**：让 AI 看代码时，它常常要先猜目录、猜文件名、反复读整份文件。把这些动作固化成工具后——状态卡、目录树、改动列表、单文件 diff、按行读取、正则搜索、带上下文的代码定位——模型一次调用就能拿到结构化结果，既省 token 也更少跑偏。
+
+**典型场景**
+
+- 让 AI 快速接手陌生仓库：先 `overview` / `sidebar`
+- 改完代码核对影响面：`changes` + `diff`
+- 找函数、常量、调用点：`locate` / `search`
+- 远程服务器上的项目巡检：`supergateway` + nginx + token，手机端也能连
+
+**不做什么**
+
+- 不写文件、不执行 shell，全部只读
+- 不提供自己的界面：MCP 只暴露工具，渲染发生在客户端对话框里
+- 不含模型调用逻辑，不绑定某一家客户端
+
 > 先说清楚边界：MCP 只能扩展**模型能调用的工具**，不能往 Cube Agent 的 WebUI 里插入面板、按钮或页面。这里的“侧栏”是指**数据**（文件树 / 改动 / diff），渲染仍发生在对话里。
 
 ## 文件
@@ -80,9 +99,6 @@ location /dev-sidebar/ {
 ```
 
 客户端地址填 `https://你的域名/dev-sidebar/mcp`，请求头加 `Authorization: Bearer YOUR_TOKEN`。
-
-
-**token 文件不要放在 `DEV_SIDEBAR_ROOT` 目录里**（模型能通过 `read` 读到它），建议放 `/etc/dev-sidebar-mcp/token` 并 `chmod 600`。
 
 **务必打开 `DEV_SIDEBAR_LOCK=1`**：否则任何能访问到端点的人都能用 `path` 参数读取服务器上的任意目录（本服务以运行用户身份读取，root 下就是整台机器）。
 
